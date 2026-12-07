@@ -14,6 +14,7 @@ from visible import blocks, flat
 
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 BANNER = re.compile(r"Stage (\d+) Drought Restrictions are In Effect", re.I)
+EMERGENCY_IN_BANNER = re.compile(r"Water Emergency", re.I)
 STAGE_HEADING = re.compile(r"DROUGHT STATUS STAGE (\d+)", re.I)
 AS_OF = re.compile(r"Reservoir storage levels as of (\d{1,2})/(\d{1,2})/(\d{2,4})", re.I)
 PCT = r"(\d+(?:\.\d+)?)%"
@@ -26,6 +27,15 @@ MOVES = re.compile(r"moves the City from Stage (\d+) to Stage (\d+)", re.I)
 SPRINKLERS = re.compile(
     r"sprinklers is permitted (\w+ (?:per|a) week) on each customer's designated watering day, "
     r"before (\d{1,2}:\d{2} [ap]\.m\.) and after (\d{1,2}:\d{2} [ap]\.m\.)", re.I)
+HREF = re.compile(r"""href\s*=\s*["']([^"']+)["']""", re.I)
+FAQ_PATH = re.compile(r"faq[^/]*/?$", re.I)
+FAQ_TITLE = re.compile(r"<title>\s*Stage (\d+) Water Restrictions FAQs", re.I)
+FAQ_FINE = re.compile(r"fines of up to \x24(\d[\d,]*) per day", re.I)
+FAQ_CAR = re.compile(r"There are no restrictions on vehicle washing during Stage (\d+)", re.I)
+EMERGENCY_TITLE = re.compile(r"Final Approval of Level (\d+) Water Emergency Policies", re.I)
+EMERGENCY_CUT = re.compile(r"During a Level (\d+) Water Emergency, the curtailment percentage is " + PCT, re.I)
+EMERGENCY_ONLY_IF = re.compile(r"only go into effect if and when the City officially declares a Level \w+ Water Emergency",
+                               re.I)
 
 
 def shown_date(d):
@@ -35,6 +45,14 @@ def shown_date(d):
 def us_date(m, d, y):
     y = int(y)
     return date(y + 2000 if y < 100 else y, int(m), int(d))
+
+
+def on_domain(url, allowed):
+    """True only for the domain itself or one of its subdomains: a look-alike
+    such as notcorpuschristitx.gov or corpuschristitx.gov.example.com is refused."""
+    host = (urllib.parse.urlsplit(url).hostname or "").lower().rstrip(".")
+    allowed = allowed.lower().strip(".")
+    return host == allowed or host.endswith("." + allowed)
 
 
 def levels(text):
@@ -58,6 +76,13 @@ def levels(text):
     return found
 
 
+def release_date(text, after=0):
+    when = RELEASE_DATE.search(text[after:])
+    if not when:
+        return None
+    return date(int(when.group(3)), MONTHS.index(when.group(1)) + 1, int(when.group(2)))
+
+
 class Facts(dict):
     def ok(self, fid):
         return fid in self and "value" in self[fid]
@@ -72,11 +97,13 @@ class Facts(dict):
 
 RESERVOIR = ("city.measured_on", "city.combined", "city.choke_canyon", "city.lake_corpus_christi")
 STAGE_RULES = ("city.stage_since", "city.stage_previous", "city.sprinkler_rule")
+FAQ_FACTS = ("city.fine", "city.vehicle_washing")
+EMERGENCY = ("city.emergency_cut",)
 
 
 def read_city(reader, cfg, tz, sources):
     """Fill and return Facts from the city's entry page, the stage page named in
-    its banner, and the stage release listed in sources.yaml."""
+    its banner, that page's FAQ, and the two releases listed in sources.yaml."""
     facts = Facts()
 
     def fetch(sid, url):
@@ -95,32 +122,32 @@ def read_city(reader, cfg, tz, sources):
             facts.unverified(fid, reason, source)
 
     entry_url = cfg["entry"]
+    allowed = cfg["follow_within"]
+    everything = ("city.stage",) + RESERVOIR + STAGE_RULES + FAQ_FACTS + EMERGENCY
     entry, entry_read = fetch("city-entry", entry_url)
     if entry is None:
-        all_unverified(("city.stage",) + RESERVOIR + STAGE_RULES,
-                       "the city entry page could not be read", entry_url)
+        all_unverified(everything, "the city entry page could not be read", entry_url)
         return facts
     banner = next((b for b in blocks(entry) if BANNER.search(b["text"])), None)
     if banner is None:
-        all_unverified(("city.stage",) + RESERVOIR + STAGE_RULES,
-                       "no drought stage banner on the city entry page", entry_url)
+        all_unverified(everything, "no drought stage banner on the city entry page", entry_url)
         return facts
     stage = int(BANNER.search(banner["text"]).group(1))
-    allowed = cfg["follow_within"]
+    emergency_declared = bool(EMERGENCY_IN_BANNER.search(banner["text"]))
     stage_url = next((urllib.parse.urljoin(entry_url, h) for h in banner["links"]
-                      if (urllib.parse.urlsplit(urllib.parse.urljoin(entry_url, h)).hostname or "")
-                      .endswith(allowed)), None)
+                      if on_domain(urllib.parse.urljoin(entry_url, h), allowed)), None)
     facts.put("city.stage", stage, "Stage %d" % stage, entry_url, entry_read, entry_read)
 
     # Stage page: its address comes from the banner, never from this code.
+    faq_url = None
     if stage_url is None:
-        all_unverified(RESERVOIR, "the stage banner links to no page on " + allowed, entry_url)
+        all_unverified(RESERVOIR + FAQ_FACTS, "the stage banner links to no page on " + allowed, entry_url)
     else:
         if urllib.parse.urlsplit(stage_url).scheme == "http":
             stage_url = "https" + stage_url[4:]
         page, page_read = fetch("city-stage-page", stage_url)
         if page is None:
-            all_unverified(RESERVOIR, "the stage page could not be read", stage_url)
+            all_unverified(RESERVOIR + FAQ_FACTS, "the stage page could not be read", stage_url)
         else:
             text = flat(page)
             heading = STAGE_HEADING.search(text)
@@ -141,6 +168,58 @@ def read_city(reader, cfg, tz, sources):
                 facts.put("city.choke_canyon", lv["choke_canyon"], lv["choke_canyon"] + "%", stage_url, d, page_read)
                 facts.put("city.lake_corpus_christi", lv["lake_corpus_christi"], lv["lake_corpus_christi"] + "%",
                           stage_url, d, page_read)
+            # The FAQ is the link to a page named "...faq" on that same stage site.
+            faq_url = next((u for u in (urllib.parse.urljoin(stage_url, h) for h in HREF.findall(page))
+                            if on_domain(u, allowed) and FAQ_PATH.search(urllib.parse.urlsplit(u).path)), None)
+            if faq_url is None:
+                all_unverified(FAQ_FACTS, "the stage page links to no FAQ on " + allowed, stage_url)
+
+    if faq_url:
+        faq, faq_read = fetch("city-stage-faq", faq_url)
+        if faq is None:
+            all_unverified(FAQ_FACTS, "the stage FAQ could not be read", faq_url)
+        else:
+            text = flat(faq)
+            title = FAQ_TITLE.search(faq)
+            if not title or int(title.group(1)) != stage:
+                all_unverified(FAQ_FACTS, "the FAQ is for Stage %s; the city banner shows Stage %d"
+                               % (title.group(1) if title else "?", stage), faq_url)
+            else:
+                fine = FAQ_FINE.search(text)
+                if fine:
+                    amount = fine.group(1).replace(",", "")
+                    facts.put("city.fine", amount, "fines of up to \x24%s per day" % amount, faq_url, faq_read, faq_read)
+                else:
+                    facts.unverified("city.fine", "no fine amount found on the stage FAQ", faq_url)
+                car = FAQ_CAR.search(text)
+                if car and int(car.group(1)) == stage:
+                    facts.put("city.vehicle_washing", "not restricted",
+                              "no restrictions on vehicle washing during Stage %d" % stage, faq_url, faq_read, faq_read)
+                else:
+                    facts.unverified("city.vehicle_washing", "the stage FAQ does not say how vehicle washing is treated",
+                                     faq_url)
+
+    # Release that set the water emergency curtailment: listed in sources.yaml.
+    em_url = cfg.get("emergency_release")
+    if em_url:
+        em, em_read = fetch("city-emergency-release", em_url)
+        if em is None:
+            all_unverified(EMERGENCY, "the water emergency release could not be read", em_url)
+        else:
+            text = flat(em)
+            title, cut, only_if = EMERGENCY_TITLE.search(text), EMERGENCY_CUT.search(text), EMERGENCY_ONLY_IF.search(text)
+            approved = release_date(text, title.end()) if title else None
+            if not (title and cut and only_if and approved):
+                all_unverified(EMERGENCY, "the release does not give the curtailment and when it applies", em_url)
+            else:
+                level = int(cut.group(1))
+                facts.put("city.emergency_cut",
+                          {"percent": cut.group(2), "level": level, "approved_on": approved.isoformat(),
+                           "in_effect": emergency_declared},
+                          "%s%% curtailment in a Level %d Water Emergency" % (cut.group(2), level),
+                          em_url, approved.isoformat(), em_read)
+    else:
+        all_unverified(EMERGENCY, "no water emergency release listed in sources.yaml")
 
     # Release declaring the stage in effect: listed in sources.yaml, checked against the banner.
     rel_url = cfg["stage_release"]
@@ -154,9 +233,8 @@ def read_city(reader, cfg, tz, sources):
         all_unverified(STAGE_RULES, "the release on file declares Stage %s; the city banner shows Stage %d"
                        % (declared.group(1) if declared else "?", stage), rel_url)
         return facts
-    when = RELEASE_DATE.search(text[declared.end():])
-    if when:
-        d = date(int(when.group(3)), MONTHS.index(when.group(1)) + 1, int(when.group(2)))
+    d = release_date(text, declared.end())
+    if d:
         facts.put("city.stage_since", d.isoformat(), "since " + shown_date(d), rel_url, d.isoformat(), rel_read)
     else:
         facts.unverified("city.stage_since", "no date found on the stage release", rel_url)

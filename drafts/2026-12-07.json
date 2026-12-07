@@ -1,37 +1,56 @@
 {
   "prepared_on": "2026-12-07",
-  "note": "Written once in a Claude Code session on a subscription plan, then recorded here. A run checks these texts against the facts it reads and writes every figure, date and stage itself; it does not rewrite the wording.",
+  "note": "Written once in a Claude Code session on a subscription plan, then recorded here, and checked against the city's pages before sending. A run checks these texts against the facts it reads and writes every figure, date, stage and amount itself; it does not rewrite the wording.",
   "places": {
     "why-now": {
       "observed_sha256": "5f334b30fb131cf491b5df78ec5c2c84369b6dcfc14d0d671b4f3691fb61fcb7",
-      "text": "In {page.as_of}, Lake Corpus Christi and Choke Canyon stood at {page.combined}. On {city.measured_on} they held {city.combined}, with {city.choke}, and Corpus Christi Water customers have been under {city.stage} rules {city.stage_since}. Reservoirs refill and drain; your own source doesn't wait on them. Take back control with your own independent source.",
-      "retired": ["sit at a combined", "Stage 3 restrictions are in effect", "proposed 25% mandatory cut", "fines up to"],
-      "note": "The proposed cut and the fine are left out of this paragraph until the city's Drought Contingency Plan is read for the stage in effect."
+      "text": "In {page.as_of}, Lake Corpus Christi and Choke Canyon stood at {page.combined}. As of {city.measured_on}, they hold {city.combined}, with {city.choke}, and Corpus Christi Water customers have been under {city.stage} rules {city.stage_since}. Breaking those rules can bring {city.fine}. Reservoirs refill and drain. Take back control with your own independent source.",
+      "retired": [
+        "sit at a combined",
+        "Stage 3 restrictions are in effect",
+        "proposed 25% mandatory cut",
+        "water-intensive use"
+      ],
+      "note": "The page's own late April figure stays, with its date, next to the city's latest reading. The proposed cut is left out: the city ties it to a water emergency it has not declared."
     },
     "card-reservoir": {
       "observed_sha256": "f8783e2555bfef5fda4bf0c53c3bdb3a9822f6afb1c210f8d1d5921bdff885f6",
-      "text": "{city.combined_figure} Reservoir\n{city.combined_caption}, with {city.choke}. Corpus Christi Water customers are under {city.stage} restrictions {city.stage_since}.",
-      "retired": ["as of late April", "South Texas is under", "Stage 3 drought restrictions"],
+      "text": "{city.combined_figure} Reservoir\n{city.combined_caption}, with {city.choke}. Corpus Christi Water customers have been under {city.stage} restrictions {city.stage_since}.",
+      "retired": [
+        "as of late April",
+        "South Texas is under",
+        "Stage 3 drought restrictions"
+      ],
       "note": "The stage is stated for Corpus Christi Water customers, the area the city's banner covers."
     },
     "card-cut": {
       "observed_sha256": "e576a60980c3cf394ac4761b31497589d43abe8230796185ad2a03d2980dd616",
-      "keep": true,
-      "alternative": "{city.stage} Rules\nIn effect {city.stage_since}: {city.sprinkler_rule}.",
-      "retired": [],
-      "note": "Kept as written until the city's Drought Contingency Plan is read for the stage in effect. The option below rests on the stage release alone."
+      "text": "{city.stage} Watering\nIn effect {city.stage_since}: {city.sprinkler_rule}.",
+      "retired": [
+        "proposed mandatory residential and business water-use reduction"
+      ],
+      "note": "The city set this cut for a declared water emergency, which its banner does not show. The card shows the watering rule in effect instead."
     },
     "card-fine": {
       "observed_sha256": "2228d064e45117abc9f3214c849eee7a407599552de9ef7732912e7e2a2727aa",
-      "keep": true,
-      "retired": [],
-      "note": "Kept as written until the city's Drought Contingency Plan is read for the stage in effect."
+      "text": "{city.fine_figure} Fine\nThe most the city can fine per day for breaking its {city.stage} rules.",
+      "retired": [
+        "Proposed fines",
+        "washing your car"
+      ],
+      "note": "The amount stands. The city's FAQ for the stage in effect places no restriction on vehicle washing, so the card names the rule breach instead."
     },
     "faq-restrictions": {
       "observed_sha256": "a803ed5008c598b431e82475ca5e62e8740af0f83151a0d82afaa34f025eec1a",
-      "text": "It gives you more control. Corpus Christi Water customers have been under {city.stage} rules {city.stage_since}: {city.sprinkler_rule}. On {city.measured_on}, Lake Corpus Christi and Choke Canyon held {city.combined}, with {city.choke}. A Hydropack produces water for your home straight from the air. That reduces how much you draw from the municipal system and gives you a supply of your own whatever stage the city is in, rather than depending entirely on the reservoirs.",
-      "retired": ["at a combined 8.5% capacity", "Stage 3 restrictions in effect", "as restrictions tighten", "proposed 25% mandatory cut", "fines of up to"],
-      "note": "The proposed cut and the fine are left out of this answer until the city's Drought Contingency Plan is read for the stage in effect."
+      "text": "It gives you more control. Corpus Christi Water customers have been under {city.stage} rules {city.stage_since}: {city.sprinkler_rule}, and breaking the rules can bring {city.fine}. A Hydropack produces water for your home straight from the air. That reduces how much you draw from the municipal system, rather than depending entirely on the reservoirs.",
+      "retired": [
+        "at a combined 8.5% capacity",
+        "Stage 3 restrictions in effect",
+        "as restrictions tighten",
+        "proposed 25% mandatory cut",
+        "car washing"
+      ],
+      "note": "Car washing is left out: the city's FAQ for the stage in effect places no restriction on it."
     }
   }
 }

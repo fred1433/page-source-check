@@ -1,18 +1,26 @@
 {
   "https://stage1.corpuschristitx.gov/": {
     "file": "city-stage-page.html",
-    "read_at": "2026-12-07T14:53:00Z"
+    "read_at": "2026-12-07T15:29:00Z"
+  },
+  "https://stage1.corpuschristitx.gov/stage1faq": {
+    "file": "city-stage-faq.html",
+    "read_at": "2026-12-07T15:29:00Z"
   },
   "https://www.aquaria.world/for-corpus-christi": {
     "file": "target-for-corpus-christi.html",
-    "read_at": "2026-12-07T14:53:00Z"
+    "read_at": "2026-12-07T15:29:00Z"
   },
   "https://www.corpuschristitx.gov/department-directory/corpus-christi-water": {
     "file": "city-entry.html",
-    "read_at": "2026-12-07T14:53:00Z"
+    "read_at": "2026-12-07T15:29:00Z"
+  },
+  "https://www.corpuschristitx.gov/news/posts/city-council-gives-final-approval-of-level-1-water-emergency-policies/": {
+    "file": "city-emergency-release.html",
+    "read_at": "2026-12-07T15:29:00Z"
   },
   "https://www.corpuschristitx.gov/news/posts/city-manager-peter-zanoni-declares-stage-1-water-restrictions/": {
     "file": "city-stage-release.html",
-    "read_at": "2026-12-07T14:53:00Z"
+    "read_at": "2026-12-07T15:29:00Z"
   }
 }

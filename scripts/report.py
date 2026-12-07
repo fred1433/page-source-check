@@ -4,36 +4,63 @@ import json
 import os
 
 from drafts import render, run_checks, sentences, DraftRefused
-from places import claims, locate, sha
+from places import claims, locate_blocks, outside, sha
 
-TO_VERIFY = "to verify: Drought Contingency Plan"
+TO_VERIFY = "to verify"
+NEEDS_REVIEW = "needs review"
 KIND_LABEL = {
     "reservoir.combined": "combined level of Lake Corpus Christi and Choke Canyon",
     "restrictions.stage": "drought stage in effect",
     "restrictions.cut": "mandatory cut",
     "restrictions.fine": "fine amount",
+    "restrictions.car_washing": "car washing named as fined",
 }
 SHOWN = {"reservoir.combined": "%s%%", "restrictions.stage": "Stage %s",
-         "restrictions.cut": "%s%%", "restrictions.fine": "\x24%s"}
-KIND_FACT = {"reservoir.combined": "city.combined", "restrictions.stage": "city.stage"}
+         "restrictions.cut": "%s%%", "restrictions.fine": "\x24%s", "restrictions.car_washing": "car washing (%s)"}
+KIND_FACT = {"reservoir.combined": "city.combined", "restrictions.stage": "city.stage",
+             "restrictions.cut": "city.emergency_cut", "restrictions.fine": "city.fine",
+             "restrictions.car_washing": "city.vehicle_washing"}
 
 
 def assess(kind, value, facts):
+    """(result, what the source now says). Results: in line with source, source moved,
+    not verified, to verify (a kind no source covers)."""
     fid = KIND_FACT.get(kind)
     if fid is None:
-        return "to verify", None
+        return TO_VERIFY, None
     f = facts.get(fid)
     if not f or "value" not in f:
         return "not verified", (f or {}).get("not_verified", "not read")
+    if kind == "restrictions.cut":
+        v = f["value"]
+        stage = facts.get("city.stage", {})
+        if float(value) != float(v["percent"]):
+            return "source moved", f["shown"]
+        if v["in_effect"]:
+            return "in line with source", f["shown"]
+        if "value" not in stage:
+            return "not verified", stage.get("not_verified", "stage not read")
+        return "source moved", "%s, not declared; %s in effect" % (f["shown"], stage["shown"])
+    if kind == "restrictions.car_washing":
+        return "source moved", f["shown"]
     same = float(value) == float(f["value"])
     return ("in line with source" if same else "source moved"), f["shown"]
+
+
+def _finding(findings, kind, value, result, source_shown, where):
+    fid = "%s:%s" % (kind, value)
+    f = findings.setdefault(fid, {"id": fid, "kind": kind, "label": KIND_LABEL[kind],
+                                  "page_value": value, "page_shown": SHOWN[kind] % value,
+                                  "source_value": source_shown, "result": result, "places": []})
+    f["places"].append(where)
+    return fid
 
 
 def build(run_date, tz, target, page_blocks, place_cfg, facts, sources, drafts):
     places, findings = [], {}
     draft_places = (drafts or {}).get("places", {})
     for p in place_cfg:
-        observed = locate(page_blocks, p) if page_blocks is not None else None
+        observed = locate_blocks(page_blocks, p)[0] if page_blocks is not None else None
         entry = {"id": p["id"], "label": p["label"], "observed": observed, "proposed": None,
                  "alternative": None, "held": [], "findings": [], "checks": [], "uses": [], "note": None}
         places.append(entry)
@@ -41,26 +68,26 @@ def build(run_date, tz, target, page_blocks, place_cfg, facts, sources, drafts):
             entry["status"] = "not read" if page_blocks is None else "not found on the page"
             continue
         entry["observed_sha256"] = sha(observed)
+        found = claims(observed)
         results = []
-        for kind, value in claims(observed):
+        for kind, value in found:
             result, source_shown = assess(kind, value, facts)
-            fid = "%s:%s" % (kind, value)
-            if result in ("source moved", "to verify", "not verified"):
-                f = findings.setdefault(fid, {"id": fid, "kind": kind, "label": KIND_LABEL[kind],
-                                              "page_value": value, "page_shown": SHOWN[kind] % value,
-                                              "source_value": source_shown,
-                                              "result": result, "places": []})
-                f["places"].append(p["id"])
-                entry["findings"].append(fid)
+            if result in ("source moved", TO_VERIFY, "not verified"):
+                entry["findings"].append(_finding(findings, kind, value, result, source_shown, p["id"]))
             results.append(result)
         d = draft_places.get(p["id"])
         changed = d is not None and d.get("observed_sha256") != entry["observed_sha256"]
         moved = "source moved" in results
-        verify = "to verify" in results
+        verify = TO_VERIFY in results
+        if not found:
+            # Nothing recognized is not the same as nothing to do.
+            entry["status"] = NEEDS_REVIEW
+            entry["note"] = "no figure, stage or rule recognized in this place; it is not called in line with source"
+            continue
         if "not verified" in results:
             entry["status"] = "not verified"
             entry["note"] = "; ".join(sorted({(facts.get(KIND_FACT[k], {}) or {}).get("not_verified", "")
-                                              for k, _ in claims(observed) if k in KIND_FACT} - {""}))
+                                              for k, _ in found if k in KIND_FACT} - {""}))
             continue
         if changed:
             entry["status"] = "page changed since preparation"
@@ -75,7 +102,7 @@ def build(run_date, tz, target, page_blocks, place_cfg, facts, sources, drafts):
             continue
         key = "text" if moved else "alternative"
         if moved:
-            entry["held"] = [KIND_LABEL[k] for k, v in claims(observed) if assess(k, v, facts)[0] == "to verify"]
+            entry["held"] = [KIND_LABEL[k] for k, v in found if assess(k, v, facts)[0] == TO_VERIFY]
         if d.get(key):
             try:
                 text, used = render(d[key], facts)
@@ -93,6 +120,18 @@ def build(run_date, tz, target, page_blocks, place_cfg, facts, sources, drafts):
         entry["status"] = "updated from source" if moved else TO_VERIFY
         entry["note"] = d.get("note")
 
+    # The rest of the page: a claim outside the listed places is flagged, never left unseen.
+    extra = []
+    if page_blocks is not None:
+        for n, (i, text) in enumerate(outside(page_blocks, place_cfg), 1):
+            item = {"id": "outside-%d" % n, "block": i, "observed": text, "findings": [],
+                    "status": NEEDS_REVIEW + ": found outside the listed places"}
+            for kind, value in claims(text):
+                result, source_shown = assess(kind, value, facts)
+                if result != "in line with source":
+                    item["findings"].append(_finding(findings, kind, value, result, source_shown, item["id"]))
+            extra.append(item)
+
     return {
         "run_date": run_date,
         "timezone": tz,
@@ -101,6 +140,7 @@ def build(run_date, tz, target, page_blocks, place_cfg, facts, sources, drafts):
         "facts": [facts[k] for k in sorted(facts)],
         "findings": list(findings.values()),
         "places": places,
+        "outside_places": extra,
         "drafts_prepared_on": (drafts or {}).get("prepared_on"),
         "drafts_note": (drafts or {}).get("note"),
     }
@@ -129,12 +169,17 @@ def _md_report(r):
     for p in r["places"]:
         out += ["### %s (%s)" % (p["label"], p["id"]), "", "Status: " + p["status"]]
         if p["held"]:
-            out.append("Held until the Drought Contingency Plan is read: " + ", ".join(p["held"]))
+            out.append("Held, no source read for: " + ", ".join(p["held"]))
         if p["note"]:
             out.append("Note: " + p["note"])
         for c in p["checks"]:
             out.append("- [%s] %s: %s" % ("x" if c["ok"] else " ", c["check"], c["detail"]))
         out.append("")
+    out += ["## Outside the listed places", ""]
+    if not r["outside_places"]:
+        out.append("No figure, stage or rule recognized anywhere else on the page.")
+    for x in r["outside_places"]:
+        out += ["- %s (visible block %d): %s" % (x["status"], x["block"], x["observed"])]
     return "\n".join(out).rstrip() + "\n"
 
 
@@ -142,13 +187,13 @@ def _md_blocks(r):
     out = ["# Text blocks for %s" % r["target"], "",
            "Ready to paste into the page editor. Each block replaces the text shown above it.", ""]
     for p in r["places"]:
-        if not (p["proposed"] or p["alternative"] or p["status"].startswith("to verify")):
+        if not (p["proposed"] or p["alternative"] or p["status"] == TO_VERIFY):
             continue
         out += ["## %s" % p["label"], "", "On the page:", ""] + ["> " + l for l in p["observed"].split("\n")] + [""]
         if p["proposed"]:
             out += ["Proposed:", ""] + ["> " + l for l in p["proposed"].split("\n")] + [""]
-        if p["status"].startswith("to verify"):
-            out += ["Kept as is until the Drought Contingency Plan is read.", ""]
+        if p["status"] == TO_VERIFY:
+            out += ["Kept as is: no source read for this rule.", ""]
         if p["alternative"]:
             out += ["Sourced option for the same slot:", ""] + ["> " + l for l in p["alternative"].split("\n")] + [""]
     return "\n".join(out).rstrip() + "\n"

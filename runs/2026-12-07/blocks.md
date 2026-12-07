@@ -10,7 +10,7 @@ On the page:
 
 Proposed:
 
-> In late April 2026, Lake Corpus Christi and Choke Canyon stood at a combined 8.5% of capacity. On Dec 4, 2026 they held a combined 40.2%, with Choke Canyon at 20.6%, and Corpus Christi Water customers have been under Stage 1 rules since Aug 27, 2026. Reservoirs refill and drain; your own source doesn't wait on them. Take back control with your own independent source.
+> In late April 2026, Lake Corpus Christi and Choke Canyon stood at a combined 8.5% of capacity. As of Dec 4, 2026, they hold a combined 40.2%, with Choke Canyon at 20.6%, and Corpus Christi Water customers have been under Stage 1 rules since Aug 27, 2026. Breaking those rules can bring fines of up to $500 per day. Reservoirs refill and drain. Take back control with your own independent source.
 
 ## Reservoir card
 
@@ -22,7 +22,7 @@ On the page:
 Proposed:
 
 > 40.2% Reservoir
-> Combined capacity of Lake Corpus Christi and Choke Canyon on Dec 4, 2026, with Choke Canyon at 20.6%. Corpus Christi Water customers are under Stage 1 restrictions since Aug 27, 2026.
+> Combined capacity of Lake Corpus Christi and Choke Canyon as of Dec 4, 2026, with Choke Canyon at 20.6%. Corpus Christi Water customers have been under Stage 1 restrictions since Aug 27, 2026.
 
 ## Cut card
 
@@ -31,11 +31,9 @@ On the page:
 > 25% Cut
 > The proposed mandatory residential and business water-use reduction.
 
-Kept as is until the Drought Contingency Plan is read.
+Proposed:
 
-Sourced option for the same slot:
-
-> Stage 1 Rules
+> Stage 1 Watering
 > In effect since Aug 27, 2026: sprinklers may run once per week on your designated watering day, before 10:00 a.m. and after 6:00 p.m.
 
 ## Fine card
@@ -45,7 +43,10 @@ On the page:
 > $500 Fine
 > Proposed fines for washing your car, or running your sprinklers using city water.
 
-Kept as is until the Drought Contingency Plan is read.
+Proposed:
+
+> $500 Fine
+> The most the city can fine per day for breaking its Stage 1 rules.
 
 ## FAQ answer on water restrictions
 
@@ -55,4 +56,4 @@ On the page:
 
 Proposed:
 
-> It gives you more control. Corpus Christi Water customers have been under Stage 1 rules since Aug 27, 2026: sprinklers may run once per week on your designated watering day, before 10:00 a.m. and after 6:00 p.m. On Dec 4, 2026, Lake Corpus Christi and Choke Canyon held a combined 40.2%, with Choke Canyon at 20.6%. A Hydropack produces water for your home straight from the air. That reduces how much you draw from the municipal system and gives you a supply of your own whatever stage the city is in, rather than depending entirely on the reservoirs.
+> It gives you more control. Corpus Christi Water customers have been under Stage 1 rules since Aug 27, 2026: sprinklers may run once per week on your designated watering day, before 10:00 a.m. and after 6:00 p.m., and breaking the rules can bring fines of up to $500 per day. A Hydropack produces water for your home straight from the air. That reduces how much you draw from the municipal system, rather than depending entirely on the reservoirs.

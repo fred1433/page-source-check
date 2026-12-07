@@ -24,6 +24,9 @@ STAGE1 = "https://stage1.corpuschristitx.gov/"
 STAGE2 = "https://stage2.corpuschristitx.gov/"
 RELEASE = ("https://www.corpuschristitx.gov/news/posts/"
            "city-manager-peter-zanoni-declares-stage-1-water-restrictions/")
+FAQ = "https://stage1.corpuschristitx.gov/stage1faq"
+EMERGENCY = ("https://www.corpuschristitx.gov/news/posts/"
+             "city-council-gives-final-approval-of-level-1-water-emergency-policies/")
 READ_AT = "2026-12-07T14:53:00Z"
 
 
@@ -51,8 +54,8 @@ class RealCase(unittest.TestCase):
         self.assertEqual({k: v["status"] for k, v in self.p.items()}, {
             "why-now": "updated from source",
             "card-reservoir": "updated from source",
-            "card-cut": "to verify: Drought Contingency Plan",
-            "card-fine": "to verify: Drought Contingency Plan",
+            "card-cut": "updated from source",
+            "card-fine": "updated from source",
             "faq-restrictions": "updated from source",
         })
 
@@ -65,6 +68,11 @@ class RealCase(unittest.TestCase):
         self.assertEqual(f["city.stage_since"]["value"], "2026-08-27")
         self.assertEqual(f["page.combined"]["value"], "8.5")
         self.assertEqual(f["page.as_of"]["value"], "late April 2026")
+        self.assertEqual(f["city.fine"]["value"], "500")
+        self.assertEqual(f["city.fine"]["source"], FAQ)
+        self.assertEqual(f["city.emergency_cut"]["value"],
+                         {"percent": "25", "level": 1, "approved_on": "2026-06-03", "in_effect": False})
+        self.assertEqual(f["city.vehicle_washing"]["value"], "not restricted")
 
     def test_each_finding_listed_once_with_all_its_places(self):
         f = {x["id"]: x["places"] for x in self.r["findings"]}
@@ -72,8 +80,13 @@ class RealCase(unittest.TestCase):
             "reservoir.combined:8.5": ["why-now", "card-reservoir", "faq-restrictions"],
             "restrictions.stage:3": ["why-now", "card-reservoir", "faq-restrictions"],
             "restrictions.cut:25": ["why-now", "card-cut", "faq-restrictions"],
-            "restrictions.fine:500": ["why-now", "card-fine", "faq-restrictions"],
+            "restrictions.car_washing:named": ["card-fine", "faq-restrictions"],
         })
+        # The fine amount matches the city's FAQ: it is not a finding.
+        self.assertNotIn("restrictions.fine:500", f)
+
+    def test_nothing_found_outside_the_five_places(self):
+        self.assertEqual(self.r["outside_places"], [])
 
     def test_april_figure_kept_with_its_date_and_never_called_false(self):
         text = self.p["why-now"]["proposed"]
@@ -83,12 +96,17 @@ class RealCase(unittest.TestCase):
             for t in (p["proposed"] or "", p["alternative"] or ""):
                 self.assertNotRegex(t.lower(), r"\b(false|wrong|incorrect|outdated|stale)\b")
 
-    def test_stage_scoped_to_the_city_and_cut_and_fine_not_declared_gone(self):
+    def test_stage_scoped_to_the_city_cut_and_fine_settled_by_the_city(self):
         for p in self.p.values():
             self.assertNotIn("South Texas", p["proposed"] or "")
-        self.assertIsNone(self.p["card-cut"]["proposed"])
-        self.assertIsNone(self.p["card-fine"]["proposed"])
-        self.assertEqual(self.p["why-now"]["held"], ["mandatory cut", "fine amount"])
+            self.assertEqual(p["held"], [])
+        cut, fine = self.p["card-cut"]["proposed"], self.p["card-fine"]["proposed"]
+        self.assertNotIn("25%", cut)
+        self.assertTrue(cut.startswith("Stage 1 Watering\n"))
+        self.assertEqual(fine.split("\n")[0], "\x24500 Fine")
+        self.assertIn("per day", fine)
+        for p in self.p.values():
+            self.assertNotIn("car", (p["proposed"] or "").lower().replace("carries", ""))
 
     def test_every_offered_text_passed_its_checks(self):
         for p in self.p.values():
@@ -101,10 +119,10 @@ class Replay(unittest.TestCase):
 
     def test_second_run_adds_no_block(self):
         with tempfile.TemporaryDirectory() as tmp:
-            self.assertEqual(report.write(run(), tmp), 4)
+            self.assertEqual(report.write(run(), tmp), 5)
             self.assertEqual(report.write(run(), tmp), 0)
             with open(os.path.join(tmp, "ledger.json")) as f:
-                self.assertEqual(len(json.load(f)), 4)
+                self.assertEqual(len(json.load(f)), 5)
 
     def test_replay_gives_back_the_recorded_run(self):
         recorded = os.path.join(ROOT, "runs", "2026-12-07")
@@ -151,6 +169,17 @@ class NotVerified(unittest.TestCase):
         self.assertEqual(by_id(r)["card-reservoir"]["status"], "not verified")
         self.assertIn("give different levels", by_id(r)["card-reservoir"]["note"])
 
+    def test_faq_unreachable_holds_the_fine_card(self):
+        p = by_id(run(unreachable=[FAQ]))
+        self.assertEqual(p["card-fine"]["status"], "not verified")
+        self.assertIn("stage FAQ could not be read", p["card-fine"]["note"])
+        self.assertEqual(p["card-reservoir"]["status"], "updated from source")
+
+    def test_emergency_release_unreachable_holds_the_cut_card(self):
+        p = by_id(run(unreachable=[EMERGENCY]))
+        self.assertEqual(p["card-cut"]["status"], "not verified")
+        self.assertIn("water emergency release could not be read", p["card-cut"]["note"])
+
     def test_target_unreachable(self):
         r = run(unreachable=[TARGET])
         self.assertEqual({p["status"] for p in r["places"]}, {"not read"})
@@ -167,12 +196,51 @@ class PageChanged(unittest.TestCase):
         self.assertIsNone(p["proposed"])
         self.assertEqual(by_id(r)["card-reservoir"]["status"], "updated from source")
 
+    def test_reworded_with_the_old_figures_is_never_called_in_line(self):
+        # The old figure and stage, in words the first recognizers did not know.
+        r = run(overrides={TARGET: scenario("target-why-now-reworded-old-figures.html")})
+        p = by_id(r)["why-now"]
+        self.assertEqual(p["status"], "page changed since preparation")
+        self.assertEqual(p["note"], "recalculated: needs a new draft")
+        self.assertIn("why-now", next(f for f in r["findings"] if f["id"] == "restrictions.stage:3")["places"])
+
+    def test_no_figure_recognized_means_review_not_in_line(self):
+        r = run(overrides={TARGET: scenario("target-why-now-no-figure.html")})
+        p = by_id(r)["why-now"]
+        self.assertEqual(p["status"], "needs review")
+        self.assertIsNone(p["proposed"])
+
     def test_rewritten_with_the_same_figures(self):
         r = run(overrides={TARGET: scenario("target-why-now-rewritten-still-different.html")})
         p = by_id(r)["why-now"]
         self.assertEqual(p["status"], "page changed since preparation")
         self.assertEqual(p["note"], "recalculated: needs a new draft")
         self.assertIsNone(p["proposed"])
+
+
+class OutsideThePlaces(unittest.TestCase):
+    """A claim added anywhere else on the page is flagged, not left unseen."""
+
+    def test_stage_added_outside_the_five_places(self):
+        r = run(overrides={TARGET: scenario("target-stage-outside-places.html")})
+        self.assertEqual(len(r["outside_places"]), 1)
+        x = r["outside_places"][0]
+        self.assertEqual(x["status"], "needs review: found outside the listed places")
+        self.assertEqual(x["observed"], "Stage 3 restrictions are in effect across Corpus Christi.")
+        finding = next(f for f in r["findings"] if f["id"] == "restrictions.stage:3")
+        self.assertIn("outside-1", finding["places"])
+        # The five places are still prepared as before.
+        self.assertEqual({p["status"] for p in r["places"]}, {"updated from source"})
+
+    def test_reported_by_the_command(self):
+        import io
+        from contextlib import redirect_stdout
+        reader = RecordedReader(DAY, overrides={TARGET: scenario("target-stage-outside-places.html")})
+        with tempfile.TemporaryDirectory() as tmp:
+            r = check.run(reader)
+            report.write(r, tmp)
+            with open(os.path.join(tmp, "report.md")) as f:
+                self.assertIn("found outside the listed places", f.read())
 
 
 class HiddenText(unittest.TestCase):
@@ -210,8 +278,34 @@ class StagePageFromBanner(unittest.TestCase):
         self.assertEqual(finding["source_value"], "31.6%")
         # The release on file declares Stage 1, so the start date of Stage 2 is not known:
         # texts that need it are held, not written with the old date.
+        self.assertEqual(by_id(r)["card-reservoir"]["status"], "not verified")
+        self.assertIn("city.stage_since", by_id(r)["card-reservoir"]["note"])
         self.assertEqual(by_id(r)["why-now"]["status"], "not verified")
-        self.assertIn("city.stage_since", by_id(r)["why-now"]["note"])
+
+    def test_look_alike_domain_in_the_banner_is_not_followed(self):
+        reader = RecordedReader(DAY, overrides={ENTRY: scenario("city-entry-banner-lookalike.html")})
+        r = check.run(reader)
+        self.assertFalse([u for u in reader.requests if "notcorpuschristitx" in u])
+        self.assertEqual(by_id(r)["card-reservoir"]["status"], "not verified")
+        self.assertIn("links to no page on corpuschristitx.gov", by_id(r)["card-reservoir"]["note"])
+
+    def test_domain_rule(self):
+        from facts import on_domain
+        self.assertTrue(on_domain("https://stage1.corpuschristitx.gov/", "corpuschristitx.gov"))
+        self.assertTrue(on_domain("https://corpuschristitx.gov/x", "corpuschristitx.gov"))
+        for bad in ("https://stage1.notcorpuschristitx.gov/", "https://corpuschristitx.gov.example.com/",
+                    "https://evilcorpuschristitx.gov/", "not a url"):
+            self.assertFalse(on_domain(bad, "corpuschristitx.gov"), bad)
+
+
+class WaterEmergency(unittest.TestCase):
+    """TEST SCENARIO with invented values: once the banner shows a declared emergency, the 25% cut is in effect."""
+
+    def test_declared_emergency_puts_the_cut_in_line(self):
+        r = run(overrides={ENTRY: scenario("city-entry-banner-emergency.html")})
+        f = {x["id"]: x for x in r["facts"]}
+        self.assertTrue(f["city.emergency_cut"]["value"]["in_effect"])
+        self.assertNotIn("restrictions.cut:25", [x["id"] for x in r["findings"]])
 
 
 class ChicagoDates(unittest.TestCase):
@@ -255,6 +349,12 @@ class DraftGuard(unittest.TestCase):
 
     def test_bare_figure_only_opens_a_card_heading(self):
         self.refused("Lake Corpus Christi held {city.combined_figure}.")
+        self.refused("Fines reach {city.fine_figure} a day.")
+        drafts.check_template("{city.fine_figure} Fine\nThe most per day.")
+
+    def test_dollar_amount_written_by_the_template(self):
+        self.refused("Fines of up to \x24{city.stage} hold.")
+        self.refused("{city.fine_figure} Fine\nUp to \x24 a day.")
         drafts.check_template("{city.combined_figure} Reservoir\n{city.combined_caption}.")
 
     def facts(self):
@@ -300,6 +400,18 @@ class CommandLine(unittest.TestCase):
 
     def test_unknown_date(self):
         self.assertEqual(check.main(["replay", "2026-12-99"]), 2)
+
+    def test_output_folder_not_writable_gives_one_line(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            blocker = os.path.join(tmp, "a-file")
+            open(blocker, "w").close()
+            self.assertEqual(check.main(["replay", "2026-12-07", "--out", os.path.join(blocker, "run")]), 1)
+
+    def test_corrupt_ledger_gives_one_line(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with open(os.path.join(tmp, "ledger.json"), "w") as f:
+                f.write("{not json")
+            self.assertEqual(check.main(["replay", "2026-12-07", "--out", tmp]), 1)
 
 
 if __name__ == "__main__":

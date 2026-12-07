@@ -3,7 +3,7 @@
 A draft is written once, in a session, as a template. The template chooses
 words and slot names only: every number, date, stage and lake name attached
 to a figure is written by the code below from a verified fact. Templates that
-carry their own digits, month names, number words, the word "combined" or the
+carry their own digits, a dollar sign, month names, number words, the word "combined" or the
 word "Stage" are refused when the file is loaded.
 """
 import json
@@ -11,7 +11,7 @@ import re
 
 SLOT = re.compile(r"\{([a-z_.]+)\}")
 REFUSED_WORDS = re.compile(
-    r"\d|\bcombined\b|(?-i:\bStage\b)|\b(?:January|February|March|April|June|July|August|September|October|"
+    r"\d|\x24|\bcombined\b|(?-i:\bStage\b)|\b(?:January|February|March|April|June|July|August|September|October|"
     r"November|December)\b|\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|"
     r"once|twice|half|percent)\b", re.I)
 
@@ -31,11 +31,14 @@ SLOTS = {
                      lambda F: "Lake Corpus Christi at %s%%" % _pct(F["city.lake_corpus_christi"])),
     "city.measured_on": (["city.measured_on"], lambda F: F["city.measured_on"]["shown"]),
     "city.combined_caption": (["city.measured_on"], lambda F: "Combined capacity of Lake Corpus Christi and "
-                              "Choke Canyon on " + F["city.measured_on"]["shown"]),
+                              "Choke Canyon as of " + F["city.measured_on"]["shown"]),
     "city.stage": (["city.stage"], lambda F: F["city.stage"]["shown"]),
     "city.stage_since": (["city.stage_since"], lambda F: F["city.stage_since"]["shown"]),
     "city.sprinkler_rule": (["city.sprinkler_rule"], lambda F: F["city.sprinkler_rule"]["shown"]),
+    "city.fine": (["city.fine"], lambda F: F["city.fine"]["shown"]),
+    "city.fine_figure": (["city.fine"], lambda F: "\x24" + F["city.fine"]["value"]),
 }
+HEADING_ONLY = ("city.combined_figure", "city.fine_figure")
 NUMBER = re.compile(r"\d+(?:[.,:]\d+)*")
 
 
@@ -54,10 +57,9 @@ def check_template(template):
     if m:
         raise DraftRefused("the template writes %r itself; numbers, dates, stages and "
                            "'combined' come from slots" % m.group(0))
-    for m in re.finditer(r"\{city\.combined_figure\}", template):
-        line_start = template.rfind("\n", 0, m.start()) + 1
-        if m.start() != line_start:
-            raise DraftRefused("{city.combined_figure} may only open a card heading line")
+    for m in SLOT.finditer(template):
+        if m.group(1) in HEADING_ONLY and m.start() != template.rfind("\n", 0, m.start()) + 1:
+            raise DraftRefused("{%s} may only open a card heading line" % m.group(1))
 
 
 def load(path):

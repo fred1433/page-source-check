@@ -1,21 +1,26 @@
 [
   {
-    "id": "30aa88616504112e",
+    "id": "0409a2c665353716",
     "place": "card-cut",
-    "status": "to verify: Drought Contingency Plan"
+    "status": "updated from source"
   },
   {
-    "id": "d161ab29e196eabc",
+    "id": "036751e0e2707510",
+    "place": "card-fine",
+    "status": "updated from source"
+  },
+  {
+    "id": "f81442b783bd53ce",
     "place": "card-reservoir",
     "status": "updated from source"
   },
   {
-    "id": "3535f50ae9ad9d12",
+    "id": "fbbf7f502e3881f6",
     "place": "faq-restrictions",
     "status": "updated from source"
   },
   {
-    "id": "b9f79f4d375475b5",
+    "id": "0e39cacb954ac3de",
     "place": "why-now",
     "status": "updated from source"
   }

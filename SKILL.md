@@ -8,7 +8,9 @@ description: Compare the dated facts of a public page with the official pages th
 1. Run `python3 scripts/check.py live`. It reads each page in `sources.yaml`
    once and writes `runs/<date>/`. If a source answers 403 or 429, stop and
    say so; do not retry or read around it.
-2. Read `runs/<date>/report.md`. Each place has one status.
+2. Read `runs/<date>/report.md`. Each place has one status. Anything listed
+   under "Outside the listed places" needs a person: add a place to
+   `places.json` or say why it is left as is.
 3. For a place marked "needs a new draft" or "page changed since
    preparation", write a new `drafts/<date>.json`:
    - copy the place's `observed_sha256` from `report.json`;
@@ -21,6 +23,6 @@ description: Compare the dated facts of a public page with the official pages th
    all pass, as the blocks in `blocks.md`. Do not edit the site.
 5. Keep the tone of a prepared update. A figure that was right for its own
    date stays, with that date. "Not verified" is never turned into "moved",
-   and a rule that was not read (cut, fine) stays "to verify".
+   and a rule no source covers stays "to verify".
 6. Record the run: `python3 scripts/check.py replay <date>` must give back
    the same files once the day's excerpts are saved in `tests/fixtures/<date>/`.

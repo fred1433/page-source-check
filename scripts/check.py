@@ -84,15 +84,28 @@ def main(argv=None):
         reader = RecordedReader(folder)
     else:
         reader = LiveReader(cache_dir=os.path.join(ROOT, ".cache"))
-    r = run(reader)
+    try:
+        r = run(reader)
+    except drafts_mod.DraftRefused as e:
+        print("A recorded draft was refused: %s" % e, file=sys.stderr)
+        return 1
     out = args.out or os.path.join(ROOT, "runs", r["run_date"])
-    new = report.write(r, out)
+    try:
+        new = report.write(r, out)
+    except OSError as e:
+        print("Could not write the run to %s: %s" % (out, e.strerror or e), file=sys.stderr)
+        return 1
+    except ValueError as e:
+        print("The ledger in %s could not be read (%s). Move it aside and run again." % (out, e), file=sys.stderr)
+        return 1
     shown = os.path.relpath(out, os.getcwd())
     print("%s run of %s, written to %s" % (args.command, r["run_date"], out if shown.startswith("..") else shown))
     for s in r["sources"]:
         print("  source %-19s %s" % (s["id"], s["status"] if s["status"] == "read" else s["note"]))
     for p in r["places"]:
         print("  %-17s %s" % (p["id"], p["status"]))
+    for x in r["outside_places"]:
+        print("  %-17s %s" % (x["id"], x["status"]))
     blocks_ready = sum(1 for p in r["places"] if p["proposed"] or p["alternative"])
     print("  %d text blocks ready, %d new to the ledger" % (blocks_ready, new))
     return 0
