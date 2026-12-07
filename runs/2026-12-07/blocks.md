@@ -36,7 +36,7 @@ Kept as is until the Drought Contingency Plan is read.
 Sourced option for the same slot:
 
 > Stage 1 Rules
-> In effect since Aug 27, 2026: sprinklers run once per week on your designated watering day, before 10:00 a.m. and after 6:00 p.m.
+> In effect since Aug 27, 2026: sprinklers may run once per week on your designated watering day, before 10:00 a.m. and after 6:00 p.m.
 
 ## Fine card
 
@@ -55,4 +55,4 @@ On the page:
 
 Proposed:
 
-> It gives you more control. Corpus Christi Water customers have been under Stage 1 rules since Aug 27, 2026: sprinklers run once per week on your designated watering day, before 10:00 a.m. and after 6:00 p.m. On Dec 4, 2026, Lake Corpus Christi and Choke Canyon held a combined 40.2%, with Choke Canyon at 20.6%. A Hydropack produces water for your home straight from the air. That reduces how much you draw from the municipal system and gives you a supply of your own whatever stage the city is in, rather than depending entirely on the reservoirs.
+> It gives you more control. Corpus Christi Water customers have been under Stage 1 rules since Aug 27, 2026: sprinklers may run once per week on your designated watering day, before 10:00 a.m. and after 6:00 p.m. On Dec 4, 2026, Lake Corpus Christi and Choke Canyon held a combined 40.2%, with Choke Canyon at 20.6%. A Hydropack produces water for your home straight from the air. That reduces how much you draw from the municipal system and gives you a supply of your own whatever stage the city is in, rather than depending entirely on the reservoirs.

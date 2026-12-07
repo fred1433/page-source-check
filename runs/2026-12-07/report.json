@@ -19,6 +19,14 @@
       "value": "40.2"
     },
     {
+      "id": "city.lake_corpus_christi",
+      "observed_on": "2026-12-04",
+      "read_on": "2026-12-07",
+      "shown": "90.9%",
+      "source": "https://stage1.corpuschristitx.gov/",
+      "value": "90.9"
+    },
+    {
       "id": "city.measured_on",
       "observed_on": "2026-12-04",
       "read_on": "2026-12-07",
@@ -30,7 +38,7 @@
       "id": "city.sprinkler_rule",
       "observed_on": "2026-08-27",
       "read_on": "2026-12-07",
-      "shown": "sprinklers run once per week on your designated watering day, before 10:00 a.m. and after 6:00 p.m.",
+      "shown": "sprinklers may run once per week on your designated watering day, before 10:00 a.m. and after 6:00 p.m.",
       "source": "https://www.corpuschristitx.gov/news/posts/city-manager-peter-zanoni-declares-stage-1-water-restrictions/",
       "value": {
         "after": "6:00 p.m.",
@@ -45,6 +53,14 @@
       "shown": "Stage 1",
       "source": "https://www.corpuschristitx.gov/department-directory/corpus-christi-water",
       "value": 1
+    },
+    {
+      "id": "city.stage_previous",
+      "observed_on": "2026-08-27",
+      "read_on": "2026-12-07",
+      "shown": "Stage 2",
+      "source": "https://www.corpuschristitx.gov/news/posts/city-manager-peter-zanoni-declares-stage-1-water-restrictions/",
+      "value": 2
     },
     {
       "id": "city.stage_since",
@@ -226,7 +242,7 @@
       ]
     },
     {
-      "alternative": "Stage 1 Rules\nIn effect since Aug 27, 2026: sprinklers run once per week on your designated watering day, before 10:00 a.m. and after 6:00 p.m.",
+      "alternative": "Stage 1 Rules\nIn effect since Aug 27, 2026: sprinklers may run once per week on your designated watering day, before 10:00 a.m. and after 6:00 p.m.",
       "checks": [
         {
           "check": "every number comes from a read fact",
@@ -321,7 +337,7 @@
       "note": "The proposed cut and the fine are left out of this answer until the city's Drought Contingency Plan is read for the stage in effect.",
       "observed": "It gives you more control. With Lake Corpus Christi and Choke Canyon at a combined 8.5% capacity and Stage 3 restrictions in effect, including a proposed 25% mandatory cut and fines of up to $500 for things like car washing or running sprinklers, a Hydropack produces water for your home straight from the air. That reduces how much you draw from the municipal system and gives you a supply of your own as restrictions tighten, rather than depending entirely on the reservoirs.",
       "observed_sha256": "a803ed5008c598b431e82475ca5e62e8740af0f83151a0d82afaa34f025eec1a",
-      "proposed": "It gives you more control. Corpus Christi Water customers have been under Stage 1 rules since Aug 27, 2026: sprinklers run once per week on your designated watering day, before 10:00 a.m. and after 6:00 p.m. On Dec 4, 2026, Lake Corpus Christi and Choke Canyon held a combined 40.2%, with Choke Canyon at 20.6%. A Hydropack produces water for your home straight from the air. That reduces how much you draw from the municipal system and gives you a supply of your own whatever stage the city is in, rather than depending entirely on the reservoirs.",
+      "proposed": "It gives you more control. Corpus Christi Water customers have been under Stage 1 rules since Aug 27, 2026: sprinklers may run once per week on your designated watering day, before 10:00 a.m. and after 6:00 p.m. On Dec 4, 2026, Lake Corpus Christi and Choke Canyon held a combined 40.2%, with Choke Canyon at 20.6%. A Hydropack produces water for your home straight from the air. That reduces how much you draw from the municipal system and gives you a supply of your own whatever stage the city is in, rather than depending entirely on the reservoirs.",
       "status": "updated from source",
       "uses": [
         "city.stage",

@@ -13,9 +13,11 @@ Run of 2026-12-07 (America/Chicago). Pages read once each, read-only.
 
 - city.choke_canyon: 20.6% (describes 2026-12-04, read 2026-12-07, https://stage1.corpuschristitx.gov/)
 - city.combined: 40.2% (describes 2026-12-04, read 2026-12-07, https://stage1.corpuschristitx.gov/)
+- city.lake_corpus_christi: 90.9% (describes 2026-12-04, read 2026-12-07, https://stage1.corpuschristitx.gov/)
 - city.measured_on: Dec 4, 2026 (describes 2026-12-04, read 2026-12-07, https://stage1.corpuschristitx.gov/)
-- city.sprinkler_rule: sprinklers run once per week on your designated watering day, before 10:00 a.m. and after 6:00 p.m. (describes 2026-08-27, read 2026-12-07, https://www.corpuschristitx.gov/news/posts/city-manager-peter-zanoni-declares-stage-1-water-restrictions/)
+- city.sprinkler_rule: sprinklers may run once per week on your designated watering day, before 10:00 a.m. and after 6:00 p.m. (describes 2026-08-27, read 2026-12-07, https://www.corpuschristitx.gov/news/posts/city-manager-peter-zanoni-declares-stage-1-water-restrictions/)
 - city.stage: Stage 1 (describes 2026-12-07, read 2026-12-07, https://www.corpuschristitx.gov/department-directory/corpus-christi-water)
+- city.stage_previous: Stage 2 (describes 2026-08-27, read 2026-12-07, https://www.corpuschristitx.gov/news/posts/city-manager-peter-zanoni-declares-stage-1-water-restrictions/)
 - city.stage_since: since Aug 27, 2026 (describes 2026-08-27, read 2026-12-07, https://www.corpuschristitx.gov/news/posts/city-manager-peter-zanoni-declares-stage-1-water-restrictions/)
 - page.as_of: late April 2026 (describes late April 2026, read 2026-12-07, https://www.aquaria.world/for-corpus-christi)
 - page.combined: 8.5% (describes late April 2026, read 2026-12-07, https://www.aquaria.world/for-corpus-christi)

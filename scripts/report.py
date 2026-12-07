@@ -93,14 +93,12 @@ def build(run_date, tz, target, page_blocks, place_cfg, facts, sources, drafts):
         entry["status"] = "updated from source" if moved else TO_VERIFY
         entry["note"] = d.get("note")
 
-    used_ids = sorted({fid for e in places for fid in e["uses"]} | {KIND_FACT[k] for f in findings.values()
-                                                                    for k in [f["kind"]] if k in KIND_FACT})
     return {
         "run_date": run_date,
         "timezone": tz,
         "target": target,
         "sources": sources,
-        "facts": [facts[k] for k in sorted(facts) if k in used_ids or k.startswith("page.")],
+        "facts": [facts[k] for k in sorted(facts)],
         "findings": list(findings.values()),
         "places": places,
         "drafts_prepared_on": (drafts or {}).get("prepared_on"),

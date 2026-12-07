@@ -170,7 +170,7 @@ def read_city(reader, cfg, tz, sources):
     if rule:
         freq, t1, t2 = rule.groups()
         facts.put("city.sprinkler_rule", {"frequency": freq, "before": t1, "after": t2},
-                  "sprinklers run %s on your designated watering day, before %s and after %s" % (freq, t1, t2),
+                  "sprinklers may run %s on your designated watering day, before %s and after %s" % (freq, t1, t2),
                   rel_url, facts["city.stage_since"].get("value"), rel_read)
     else:
         facts.unverified("city.sprinkler_rule", "no sprinkler rule found on the stage release", rel_url)
