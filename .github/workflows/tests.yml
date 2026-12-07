@@ -1,0 +1,18 @@
+name: offline tests
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tests, no network
+        run: python3 -m unittest discover -s tests -v
+      - name: Replay gives back the recorded run
+        run: |
+          python3 scripts/check.py replay 2026-12-07 --out /tmp/replay
+          diff -r runs/2026-12-07 /tmp/replay

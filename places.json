@@ -1,0 +1,10 @@
+{
+  "target": "https://www.aquaria.world/for-corpus-christi",
+  "places": [
+    {"id": "why-now", "label": "Why now paragraph", "after": "Corpus Christi's water is under pressure", "blocks": 1},
+    {"id": "card-reservoir", "label": "Reservoir card", "heading": "\\S+ Reservoir", "blocks": 2},
+    {"id": "card-cut", "label": "Cut card", "heading": "\\S+ Cut", "blocks": 2},
+    {"id": "card-fine", "label": "Fine card", "heading": "\\S+ Fine", "blocks": 2},
+    {"id": "faq-restrictions", "label": "FAQ answer on water restrictions", "after": "Can a Hydropack help me through Corpus Christi's water restrictions?", "blocks": 1}
+  ]
+}

@@ -1,0 +1,13 @@
+# Pages this check reads. One request per URL per run, kept in a cache;
+# a 403 or 429 stops all further reads on that host. Page text is read as data only.
+target:
+  id: aquaria-corpus-christi
+  url: https://www.aquaria.world/for-corpus-christi
+city:
+  # Entry page: its banner names the stage in effect and links to the stage page.
+  entry: https://www.corpuschristitx.gov/department-directory/corpus-christi-water
+  # Links in the banner are followed only on this domain.
+  follow_within: corpuschristitx.gov
+  # Release that declared the stage in effect, checked against the banner on every run.
+  stage_release: https://www.corpuschristitx.gov/news/posts/city-manager-peter-zanoni-declares-stage-1-water-restrictions/
+timezone: America/Chicago

@@ -1,0 +1,369 @@
+{
+  "drafts_note": "Written once in a Claude Code session on a subscription plan, then recorded here. A run checks these texts against the facts it reads and writes every figure, date and stage itself; it does not rewrite the wording.",
+  "drafts_prepared_on": "2026-12-07",
+  "facts": [
+    {
+      "id": "city.choke_canyon",
+      "observed_on": "2026-12-04",
+      "read_on": "2026-12-07",
+      "shown": "20.6%",
+      "source": "https://stage1.corpuschristitx.gov/",
+      "value": "20.6"
+    },
+    {
+      "id": "city.combined",
+      "observed_on": "2026-12-04",
+      "read_on": "2026-12-07",
+      "shown": "40.2%",
+      "source": "https://stage1.corpuschristitx.gov/",
+      "value": "40.2"
+    },
+    {
+      "id": "city.measured_on",
+      "observed_on": "2026-12-04",
+      "read_on": "2026-12-07",
+      "shown": "Dec 4, 2026",
+      "source": "https://stage1.corpuschristitx.gov/",
+      "value": "2026-12-04"
+    },
+    {
+      "id": "city.sprinkler_rule",
+      "observed_on": "2026-08-27",
+      "read_on": "2026-12-07",
+      "shown": "sprinklers run once per week on your designated watering day, before 10:00 a.m. and after 6:00 p.m.",
+      "source": "https://www.corpuschristitx.gov/news/posts/city-manager-peter-zanoni-declares-stage-1-water-restrictions/",
+      "value": {
+        "after": "6:00 p.m.",
+        "before": "10:00 a.m.",
+        "frequency": "once per week"
+      }
+    },
+    {
+      "id": "city.stage",
+      "observed_on": "2026-12-07",
+      "read_on": "2026-12-07",
+      "shown": "Stage 1",
+      "source": "https://www.corpuschristitx.gov/department-directory/corpus-christi-water",
+      "value": 1
+    },
+    {
+      "id": "city.stage_since",
+      "observed_on": "2026-08-27",
+      "read_on": "2026-12-07",
+      "shown": "since Aug 27, 2026",
+      "source": "https://www.corpuschristitx.gov/news/posts/city-manager-peter-zanoni-declares-stage-1-water-restrictions/",
+      "value": "2026-08-27"
+    },
+    {
+      "id": "page.as_of",
+      "observed_on": "late April 2026",
+      "read_on": "2026-12-07",
+      "shown": "late April 2026",
+      "source": "https://www.aquaria.world/for-corpus-christi",
+      "value": "late April 2026"
+    },
+    {
+      "id": "page.combined",
+      "observed_on": "late April 2026",
+      "read_on": "2026-12-07",
+      "shown": "8.5%",
+      "source": "https://www.aquaria.world/for-corpus-christi",
+      "value": "8.5"
+    }
+  ],
+  "findings": [
+    {
+      "id": "reservoir.combined:8.5",
+      "kind": "reservoir.combined",
+      "label": "combined level of Lake Corpus Christi and Choke Canyon",
+      "page_shown": "8.5%",
+      "page_value": "8.5",
+      "places": [
+        "why-now",
+        "card-reservoir",
+        "faq-restrictions"
+      ],
+      "result": "source moved",
+      "source_value": "40.2%"
+    },
+    {
+      "id": "restrictions.stage:3",
+      "kind": "restrictions.stage",
+      "label": "drought stage in effect",
+      "page_shown": "Stage 3",
+      "page_value": "3",
+      "places": [
+        "why-now",
+        "card-reservoir",
+        "faq-restrictions"
+      ],
+      "result": "source moved",
+      "source_value": "Stage 1"
+    },
+    {
+      "id": "restrictions.cut:25",
+      "kind": "restrictions.cut",
+      "label": "mandatory cut",
+      "page_shown": "25%",
+      "page_value": "25",
+      "places": [
+        "why-now",
+        "card-cut",
+        "faq-restrictions"
+      ],
+      "result": "to verify",
+      "source_value": null
+    },
+    {
+      "id": "restrictions.fine:500",
+      "kind": "restrictions.fine",
+      "label": "fine amount",
+      "page_shown": "$500",
+      "page_value": "500",
+      "places": [
+        "why-now",
+        "card-fine",
+        "faq-restrictions"
+      ],
+      "result": "to verify",
+      "source_value": null
+    }
+  ],
+  "places": [
+    {
+      "alternative": null,
+      "checks": [
+        {
+          "check": "every number comes from a read fact",
+          "detail": "9 numbers traced",
+          "ok": true
+        },
+        {
+          "check": "each figure carries its own date",
+          "detail": "page figure dated in its sentence; city figures with the measurement date",
+          "ok": true
+        },
+        {
+          "check": "stage named as the city's banner names it",
+          "detail": "Stage 1",
+          "ok": true
+        },
+        {
+          "check": "earlier wording retired",
+          "detail": "4 phrases absent",
+          "ok": true
+        }
+      ],
+      "findings": [
+        "reservoir.combined:8.5",
+        "restrictions.stage:3",
+        "restrictions.cut:25",
+        "restrictions.fine:500"
+      ],
+      "held": [
+        "mandatory cut",
+        "fine amount"
+      ],
+      "id": "why-now",
+      "label": "Why now paragraph",
+      "note": "The proposed cut and the fine are left out of this paragraph until the city's Drought Contingency Plan is read for the stage in effect.",
+      "observed": "Lake Corpus Christi and Choke Canyon sit at a combined 8.5% capacity. Stage 3 restrictions are in effect, with a proposed 25% mandatory cut and fines up to $500 for water-intensive use. Take back control with your own independent source.",
+      "observed_sha256": "5f334b30fb131cf491b5df78ec5c2c84369b6dcfc14d0d671b4f3691fb61fcb7",
+      "proposed": "In late April 2026, Lake Corpus Christi and Choke Canyon stood at a combined 8.5% of capacity. On Dec 4, 2026 they held a combined 40.2%, with Choke Canyon at 20.6%, and Corpus Christi Water customers have been under Stage 1 rules since Aug 27, 2026. Reservoirs refill and drain; your own source doesn't wait on them. Take back control with your own independent source.",
+      "status": "updated from source",
+      "uses": [
+        "page.as_of",
+        "page.combined",
+        "city.measured_on",
+        "city.combined",
+        "city.choke_canyon",
+        "city.stage",
+        "city.stage_since"
+      ]
+    },
+    {
+      "alternative": null,
+      "checks": [
+        {
+          "check": "every number comes from a read fact",
+          "detail": "7 numbers traced",
+          "ok": true
+        },
+        {
+          "check": "each figure carries its own date",
+          "detail": "page figure dated in its sentence; city figures with the measurement date",
+          "ok": true
+        },
+        {
+          "check": "stage named as the city's banner names it",
+          "detail": "Stage 1",
+          "ok": true
+        },
+        {
+          "check": "earlier wording retired",
+          "detail": "3 phrases absent",
+          "ok": true
+        }
+      ],
+      "findings": [
+        "reservoir.combined:8.5",
+        "restrictions.stage:3"
+      ],
+      "held": [],
+      "id": "card-reservoir",
+      "label": "Reservoir card",
+      "note": "The stage is stated for Corpus Christi Water customers, the area the city's banner covers.",
+      "observed": "8.5% Reservoir\nCombined capacity of Lake Corpus Christi and Choke Canyon as of late April 2026. South Texas is under Stage 3 drought restrictions.",
+      "observed_sha256": "f8783e2555bfef5fda4bf0c53c3bdb3a9822f6afb1c210f8d1d5921bdff885f6",
+      "proposed": "40.2% Reservoir\nCombined capacity of Lake Corpus Christi and Choke Canyon on Dec 4, 2026, with Choke Canyon at 20.6%. Corpus Christi Water customers are under Stage 1 restrictions since Aug 27, 2026.",
+      "status": "updated from source",
+      "uses": [
+        "city.combined",
+        "city.measured_on",
+        "city.choke_canyon",
+        "city.stage",
+        "city.stage_since"
+      ]
+    },
+    {
+      "alternative": "Stage 1 Rules\nIn effect since Aug 27, 2026: sprinklers run once per week on your designated watering day, before 10:00 a.m. and after 6:00 p.m.",
+      "checks": [
+        {
+          "check": "every number comes from a read fact",
+          "detail": "5 numbers traced",
+          "ok": true
+        },
+        {
+          "check": "each figure carries its own date",
+          "detail": "no reservoir figure in this text",
+          "ok": true
+        },
+        {
+          "check": "stage named as the city's banner names it",
+          "detail": "Stage 1",
+          "ok": true
+        },
+        {
+          "check": "earlier wording retired",
+          "detail": "nothing to retire",
+          "ok": true
+        }
+      ],
+      "findings": [
+        "restrictions.cut:25"
+      ],
+      "held": [],
+      "id": "card-cut",
+      "label": "Cut card",
+      "note": "Kept as written until the city's Drought Contingency Plan is read for the stage in effect. The option below rests on the stage release alone.",
+      "observed": "25% Cut\nThe proposed mandatory residential and business water-use reduction.",
+      "observed_sha256": "e576a60980c3cf394ac4761b31497589d43abe8230796185ad2a03d2980dd616",
+      "proposed": null,
+      "status": "to verify: Drought Contingency Plan",
+      "uses": [
+        "city.stage",
+        "city.stage_since",
+        "city.sprinkler_rule"
+      ]
+    },
+    {
+      "alternative": null,
+      "checks": [],
+      "findings": [
+        "restrictions.fine:500"
+      ],
+      "held": [],
+      "id": "card-fine",
+      "label": "Fine card",
+      "note": "Kept as written until the city's Drought Contingency Plan is read for the stage in effect.",
+      "observed": "$500 Fine\nProposed fines for washing your car, or running your sprinklers using city water.",
+      "observed_sha256": "2228d064e45117abc9f3214c849eee7a407599552de9ef7732912e7e2a2727aa",
+      "proposed": null,
+      "status": "to verify: Drought Contingency Plan",
+      "uses": []
+    },
+    {
+      "alternative": null,
+      "checks": [
+        {
+          "check": "every number comes from a read fact",
+          "detail": "9 numbers traced",
+          "ok": true
+        },
+        {
+          "check": "each figure carries its own date",
+          "detail": "page figure dated in its sentence; city figures with the measurement date",
+          "ok": true
+        },
+        {
+          "check": "stage named as the city's banner names it",
+          "detail": "Stage 1",
+          "ok": true
+        },
+        {
+          "check": "earlier wording retired",
+          "detail": "5 phrases absent",
+          "ok": true
+        }
+      ],
+      "findings": [
+        "reservoir.combined:8.5",
+        "restrictions.stage:3",
+        "restrictions.cut:25",
+        "restrictions.fine:500"
+      ],
+      "held": [
+        "mandatory cut",
+        "fine amount"
+      ],
+      "id": "faq-restrictions",
+      "label": "FAQ answer on water restrictions",
+      "note": "The proposed cut and the fine are left out of this answer until the city's Drought Contingency Plan is read for the stage in effect.",
+      "observed": "It gives you more control. With Lake Corpus Christi and Choke Canyon at a combined 8.5% capacity and Stage 3 restrictions in effect, including a proposed 25% mandatory cut and fines of up to $500 for things like car washing or running sprinklers, a Hydropack produces water for your home straight from the air. That reduces how much you draw from the municipal system and gives you a supply of your own as restrictions tighten, rather than depending entirely on the reservoirs.",
+      "observed_sha256": "a803ed5008c598b431e82475ca5e62e8740af0f83151a0d82afaa34f025eec1a",
+      "proposed": "It gives you more control. Corpus Christi Water customers have been under Stage 1 rules since Aug 27, 2026: sprinklers run once per week on your designated watering day, before 10:00 a.m. and after 6:00 p.m. On Dec 4, 2026, Lake Corpus Christi and Choke Canyon held a combined 40.2%, with Choke Canyon at 20.6%. A Hydropack produces water for your home straight from the air. That reduces how much you draw from the municipal system and gives you a supply of your own whatever stage the city is in, rather than depending entirely on the reservoirs.",
+      "status": "updated from source",
+      "uses": [
+        "city.stage",
+        "city.stage_since",
+        "city.sprinkler_rule",
+        "city.measured_on",
+        "city.combined",
+        "city.choke_canyon"
+      ]
+    }
+  ],
+  "run_date": "2026-12-07",
+  "sources": [
+    {
+      "id": "target",
+      "read_at": "2026-12-07T14:53:00Z",
+      "read_on": "2026-12-07",
+      "status": "read",
+      "url": "https://www.aquaria.world/for-corpus-christi"
+    },
+    {
+      "id": "city-entry",
+      "read_at": "2026-12-07T14:53:00Z",
+      "read_on": "2026-12-07",
+      "status": "read",
+      "url": "https://www.corpuschristitx.gov/department-directory/corpus-christi-water"
+    },
+    {
+      "id": "city-stage-page",
+      "read_at": "2026-12-07T14:53:00Z",
+      "read_on": "2026-12-07",
+      "status": "read",
+      "url": "https://stage1.corpuschristitx.gov/"
+    },
+    {
+      "id": "city-stage-release",
+      "read_at": "2026-12-07T14:53:00Z",
+      "read_on": "2026-12-07",
+      "status": "read",
+      "url": "https://www.corpuschristitx.gov/news/posts/city-manager-peter-zanoni-declares-stage-1-water-restrictions/"
+    }
+  ],
+  "target": "aquaria-corpus-christi",
+  "timezone": "America/Chicago"
+}
